@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Dots &amp; Boxes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EEF3F7;
+    --bg-line:#C7D6E0;
+    --card:#FFFFFF;
+    --ink:#1A2233;
+    --ink-soft:#5B6779;
+    --p1:#3D4FD6;
+    --p1-tint:rgba(61,79,214,0.14);
+    --p2:#E4483D;
+    --p2-tint:rgba(228,72,61,0.14);
+    --accent:#17A673;
+    --accent-tint:rgba(23,166,115,0.14);
+    --warn:#E0A100;
+    --radius:18px;
+    --shadow:0 2px 10px rgba(26,34,51,0.06), 0 10px 30px rgba(26,34,51,0.05);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      linear-gradient(var(--bg-line) 1px, transparent 1px) 0 0/28px 28px,
+      linear-gradient(90deg, var(--bg-line) 1px, transparent 1px) 0 0/28px 28px,
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:'Space Grotesk', sans-serif;
+    min-height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{
+    width:100%;
+    max-width:480px;
+    min-height:100vh;
+    padding:20px 16px 40px;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+  }
+  h1,h2,h3{font-family:'Caveat', cursive; margin:0; line-height:1;}
+  .brand{
+    text-align:center;
+    margin:6px 0 22px;
+  }
+  .brand h1{
+    font-size:52px;
+    font-weight:700;
+    color:var(--ink);
+    letter-spacing:0.5px;
+  }
+  .brand h1 span{color:var(--p2);}
+  .brand p{
+    margin:2px 0 0;
+    color:var(--ink-soft);
+    font-size:13px;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+  }
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:22px 20px;
+    margin-bottom:16px;
+  }
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block;
+    font-size:12px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  input[type="text"], input[type="number"]{
+    width:100%;
+    padding:12px 14px;
+    border-radius:12px;
+    border:2px solid var(--bg-line);
+    background:#fff;
+    font-family:'Space Grotesk', sans-serif;
+    font-size:16px;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .15s;
+  }
+  input[type="text"]:focus, input[type="number"]:focus{border-color:var(--p1);}
+  input[type="text"].code-input{
+    text-transform:uppercase;
+    letter-spacing:6px;
+    font-weight:700;
+    text-align:center;
+    font-size:22px;
+  }
+  .btn{
+    display:block;
+    width:100%;
+    padding:14px 18px;
+    border-radius:14px;
+    border:none;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:16px;
+    cursor:pointer;
+    text-align:center;
+    transition:transform .1s ease, opacity .15s;
+    -webkit-user-select:none;
+    user-select:none;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:var(--ink); color:#fff;}
+  .btn-accent{background:var(--accent); color:#fff;}
+  .btn-outline{background:transparent; color:var(--ink); border:2px solid var(--bg-line);}
+  .btn-p1{background:var(--p1); color:#fff;}
+  .btn-p2{background:var(--p2); color:#fff;}
+  .btn[disabled]{opacity:0.45; cursor:default;}
+  .row{display:flex; gap:10px;}
+  .row > *{flex:1;}
+  .link{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:14px;
+    margin-top:14px;
+    cursor:pointer;
+    text-decoration:underline;
+  }
+  .error-msg{
+    background:var(--p2-tint);
+    color:var(--p2);
+    border-radius:10px;
+    padding:10px 12px;
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:14px;
+    text-align:center;
+  }
+  .slider-row{display:flex; align-items:center; gap:12px;}
+  input[type="range"]{
+    flex:1;
+    -webkit-appearance:none;
+    height:6px;
+    border-radius:6px;
+    background:var(--bg-line);
+    outline:none;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:24px; height:24px;
+    border-radius:50%;
+    background:var(--ink);
+    cursor:pointer;
+    border:3px solid #fff;
+    box-shadow:0 1px 4px rgba(0,0,0,0.3);
+  }
+  .slider-val{
+    font-weight:700;
+    font-size:18px;
+    min-width:60px;
+    text-align:right;
+    font-family:'Caveat', cursive;
+    color:var(--ink);
+  }
+  .toggle-row{display:flex; align-items:center; justify-content:space-between;}
+  .switch{
+    position:relative; width:48px; height:28px;
+    background:var(--bg-line); border-radius:20px;
+    cursor:pointer; transition:background .15s; flex-shrink:0;
+  }
+  .switch.on{background:var(--accent);}
+  .switch::after{
+    content:''; position:absolute; top:3px; left:3px;
+    width:22px; height:22px; border-radius:50%;
+    background:#fff; transition:left .15s;
+    box-shadow:0 1px 3px rgba(0,0,0,0.3);
+  }
+  .switch.on::after{left:23px;}
+  .code-display{
+    text-align:center;
+    font-family:'Caveat', cursive;
+    font-size:56px;
+    font-weight:700;
+    letter-spacing:10px;
+    color:var(--ink);
+    margin:6px 0 2px;
+  }
+  .spinner{
+    width:22px; height:22px;
+    border:3px solid var(--bg-line);
+    border-top-color:var(--p1);
+    border-radius:50%;
+    animation:spin 0.8s linear infinite;
+    margin:0 auto;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .center-txt{text-align:center; color:var(--ink-soft); font-size:14px;}
+  .scoreboard{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:var(--card);
+    border-radius:16px;
+    box-shadow:var(--shadow);
+    padding:12px 16px;
+    margin-bottom:12px;
+  }
+  .player-chip{
+    display:flex; align-items:center; gap:8px;
+    padding:6px 10px;
+    border-radius:12px;
+  }
+  .player-chip.active{outline:2px solid currentColor;}
+  .chip-dot{width:12px; height:12px; border-radius:50%;}
+  .chip-name{font-weight:600; font-size:14px; max-width:90px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .chip-score{font-family:'Caveat', cursive; font-size:26px; font-weight:700;}
+  .vs{font-size:12px; color:var(--ink-soft); font-weight:600;}
+  .turn-banner{
+    text-align:center;
+    font-weight:600;
+    font-size:14px;
+    padding:8px 12px;
+    border-radius:12px;
+    margin-bottom:14px;
+  }
+  .turn-banner.mine{background:var(--accent-tint); color:var(--accent);}
+  .turn-banner.theirs{background:#F0EEE6; color:var(--ink-soft);}
+  .timer-bar-wrap{
+    height:6px; border-radius:6px; background:var(--bg-line);
+    overflow:hidden; margin-bottom:14px;
+  }
+  .timer-bar{height:100%; border-radius:6px; background:var(--accent); transition:width .3s linear, background .3s;}
+  .board-wrap{
+    background:var(--card);
+    border-radius:20px;
+    box-shadow:var(--shadow);
+    padding:14px;
+    display:flex;
+    justify-content:center;
+    overflow-x:auto;
+  }
+  svg{display:block; max-width:100%; height:auto; touch-action:manipulation;}
+  .leave-link{
+    text-align:center; color:var(--ink-soft); font-size:13px;
+    margin-top:18px; text-decoration:underline; cursor:pointer;
+  }
+  .end-overlay{
+    position:fixed; inset:0; background:rgba(26,34,51,0.55);
+    display:flex; align-items:center; justify-content:center;
+    z-index:50; padding:20px;
+  }
+  .end-card{
+    background:#fff; border-radius:24px; padding:32px 26px;
+    text-align:center; max-width:340px; width:100%;
+    box-shadow:0 20px 60px rgba(0,0,0,0.3);
+  }
+  .end-card h2{font-size:44px; margin-bottom:6px;}
+  .end-card .sub{color:var(--ink-soft); font-size:14px; margin-bottom:20px;}
+  .final-scores{display:flex; justify-content:center; gap:24px; margin-bottom:22px;}
+  .final-score{text-align:center;}
+  .final-score .num{font-family:'Caveat', cursive; font-size:44px; font-weight:700;}
+  .final-score .name{font-size:12px; color:var(--ink-soft); font-weight:600; text-transform:uppercase;}
+  .settings-summary{
+    display:flex; gap:10px; margin-bottom:16px;
+  }
+  .pill{
+    flex:1; text-align:center; background:#F0EEE6; border-radius:10px;
+    padding:8px 6px; font-size:11px; color:var(--ink-soft); font-weight:600;
+  }
+  .pill b{display:block; font-family:'Caveat', cursive; font-size:20px; color:var(--ink); font-weight:700;}
+  @keyframes popIn{
+    0%{transform:scale(0.4) rotate(-8deg); opacity:0;}
+    70%{transform:scale(1.15) rotate(3deg); opacity:1;}
+    100%{transform:scale(1) rotate(0deg); opacity:1;}
+  }
+  .box-letter{animation:popIn .3s ease;}
+  .back-row{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+  .back-btn{
+    width:38px; height:38px; border-radius:10px; background:var(--card);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:var(--shadow); cursor:pointer; flex-shrink:0; font-size:18px;
+  }
+  .back-row h2{font-size:30px;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_PREFIX = "dnb-room-";
+  var CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+  var state = {
+    screen: "home",
+    myName: "",
+    myPlayerNum: null,
+    roomCode: null,
+    room: null,
+    error: "",
+    joinCodeInput: "",
+    settings: { cols: 6, rows: 6, timerEnabled: false, timerSeconds: 20 },
+    loading: false
+  };
+
+  var pollTimer = null;
+  var tickTimer = null;
+
+  function el(html){
+    var d = document.createElement('div');
+    d.innerHTML = html.trim();
+    return d.firstChild;
+  }
+
+  function generateCode(){
+    var s = "";
+    for(var i=0;i<5;i++){ s += CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)]; }
+    return s;
+  }
+
+  function initials(name){
+    var n = (name||"").trim();
+    return n ? n[0].toUpperCase() : "?";
+  }
+
+  function boxCount(room){
+    return (room.cols-1)*(room.rows-1);
+  }
+
+  function filledBoxCount(room){
+    return Object.keys(room.boxes).length;
+  }
+
+  // ---------- storage helpers ----------
+  function saveRoom(room){
+    return window.storage.set(STORAGE_PREFIX + room.code, JSON.stringify(room), true);
+  }
+  function loadRoom(code){
+    return window.storage.get(STORAGE_PREFIX + code, true).then(function(r){
+      return r ? JSON.parse(r.value) : null;
+    }).catch(function(){ return null; });
+  }
+
+  // ---------- game logic ----------
+  function makeInitialRoom(code, hostName, settings){
+    return {
+      code: code,
+      version: 1,
+      round: 1,
+      cols: settings.cols,
+      rows: settings.rows,
+      timerEnabled: settings.timerEnabled,
+      timerSeconds: settings.timerSeconds,
+      players: { 1: { name: hostName } },
+      status: "waiting",
+      turn: 1,
+      turnStartedAt: Date.now(),
+      hLines: {}, vLines: {}, boxes: {},
+      scores: { 1: 0, 2: 0 },
+      winner: null
+    };
+  }
+
+  function checkBoxesForLine(room, type, r, c, owner){
+    // returns array of newly completed box keys
+    var completed = [];
+    var candidates = [];
+    if(type === 'h'){
+      // horizontal line at row r, col c touches box above (r-1,c) and box below (r,c)
+      if(r-1 >= 0) candidates.push([r-1, c]);
+      if(r <= room.rows-2) candidates.push([r, c]);
+    } else {
+      // vertical line at row r, col c touches box left (r,c-1) and box right (r,c)
+      if(c-1 >= 0) candidates.push([r, c-1]);
+      if(c <= room.cols-2) candidates.push([r, c]);
+    }
+    candidates.forEach(function(pos){
+      var br = pos[0], bc = pos[1];
+      var key = br+","+bc;
+      if(room.boxes[key]) return;
+      var top = room.hLines[br+","+bc];
+      var bottom = room.hLines[(br+1)+","+bc];
+      var left = room.vLines[br+","+bc];
+      var right = room.vLines[br+","+(bc+1)];
+      if(top && bottom && left && right){
+        room.boxes[key] = owner;
+        completed.push(key);
+      }
+    });
+    return completed;
+  }
+
+  function makeMove(type, r, c){
+    var room = state.room;
+    if(!room || room.status !== 'playing') return;
+    if(room.turn !== state.myPlayerNum) return;
+    var lineMap = type === 'h' ? room.hLines : room.vLines;
+    var key = r+","+c;
+    if(lineMap[key]) return;
+    lineMap[key] = state.myPlayerNum;
+    var completed = checkBoxesForLine(room, type, r, c, state.myPlayerNum);
+    if(completed.length > 0){
+      room.scores[state.myPlayerNum] = (room.scores[state.myPlayerNum]||0) + completed.length;
+    } else {
+      room.turn = room.turn === 1 ? 2 : 1;
+    }
+    room.turnStartedAt = Date.now();
+    room.version++;
+
+    if(filledBoxCount(room) >= boxCount(room)){
+      room.status = 'finished';
+      var s1 = room.scores[1]||0, s2 = room.scores[2]||0;
+      room.winner = s1 === s2 ? 0 : (s1 > s2 ? 1 : 2);
+    }
+    state.room = room;
+    saveRoom(room);
+    render();
+  }
+
+  function autoPassTurn(){
+    var room = state.room;
+    if(!room || room.status !== 'playing') return;
+    if(room.turn !== state.myPlayerNum) return;
+    room.turn = room.turn === 1 ? 2 : 1;
+    room.turnStartedAt = Date.now();
+    room.version++;
+    saveRoom(room);
+    render();
+  }
+
+  function playAgain(){
+    var room = state.room;
+    if(!room) return;
+    room.hLines = {}; room.vLines = {}; room.boxes = {};
+    room.scores = {1:0,2:0};
+    room.status = 'playing';
+    room.round = (room.round||1) + 1;
+    room.turn = room.round % 2 === 0 ? 2 : 1;
+    room.turnStartedAt = Date.now();
+    room.winner = null;
+    room.version++;
+    state.room = room;
+    saveRoom(room);
+    render();
+  }
+
+  // ---------- polling ----------
+  function startPolling(){
+    stopPolling();
+    pollTimer = setInterval(function(){
+      if(!state.roomCode) return;
+      loadRoom(state.roomCode).then(function(remote){
+        if(!remote) return;
+        if(!state.room || remote.version > state.room.version){
+          state.room = remote;
+          if(state.screen === 'lobbyHost' && remote.status === 'playing'){
+            state.screen = 'game';
+          }
+          render();
+        }
+      });
+    }, 1300);
+  }
+  function stopPolling(){
+    if(pollTimer){ clearInterval(pollTimer); pollTimer = null; }
+  }
+  function startTicking(){
+    stopTicking();
+    tickTimer = setInterval(function(){
+      if(state.screen === 'game' && state.room && state.room.timerEnabled && state.room.status === 'playing'){
+        var room = state.room;
+        var remaining = room.timerSeconds - (Date.now() - room.turnStartedAt)/1000;
+        if(remaining <= 0 && room.turn === state.myPlayerNum){
+          autoPassTurn();
+        } else {
+          renderTimerOnly();
+        }
+      }
+    }, 500);
+  }
+  function stopTicking(){
+    if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+  }
+
+  // ---------- actions ----------
+  function goHome(){
+    stopPolling(); stopTicking();
+    state.screen = 'home';
+    state.room = null;
+    state.roomCode = null;
+    state.myPlayerNum = null;
+    state.error = "";
+    render();
+  }
+
+  function goCreateSettings(){
+    if(!state.myName.trim()){ state.error = "Enter your name first."; render(); return; }
+    state.error = "";
+    state.screen = 'createSettings';
+    render();
+  }
+
+  function goJoinForm(){
+    if(!state.myName.trim()){ state.error = "Enter your name first."; render(); return; }
+    state.error = "";
+    state.screen = 'joinForm';
+    render();
+  }
+
+  function createRoom(){
+    state.loading = true; render();
+    function attempt(triesLeft){
+      var code = generateCode();
+      loadRoom(code).then(function(existing){
+        if(existing && triesLeft > 0){
+          attempt(triesLeft - 1);
+          return;
+        }
+        var room = makeInitialRoom(code, state.myName.trim(), state.settings);
+        saveRoom(room).then(function(){
+          state.room = room;
+          state.roomCode = code;
+          state.myPlayerNum = 1;
+          state.loading = false;
+          state.screen = 'lobbyHost';
+          startPolling();
+          render();
+        });
+      });
+    }
+    attempt(4);
+  }
+
+  function joinRoom(){
+    var code = (state.joinCodeInput||"").trim().toUpperCase();
+    if(!code){ state.error = "Enter a room code."; render(); return; }
+    state.loading = true; state.error = ""; render();
+    loadRoom(code).then(function(room){
+      state.loading = false;
+      if(!room){
+        state.error = "Room not found. Check the code and try again.";
+        render();
+        return;
+      }
+      if(room.players[2]){
+        state.error = "This room already has two players.";
+        render();
+        return;
+      }
+      room.players[2] = { name: state.myName.trim() };
+      room.status = 'playing';
+      room.turnStartedAt = Date.now();
+      room.version++;
+      saveRoom(room).then(function(){
+        state.room = room;
+        state.roomCode = code;
+        state.myPlayerNum = 2;
+        state.screen = 'game';
+        startPolling();
+        startTicking();
+        render();
+      });
+    });
+  }
+
+  // ---------- rendering ----------
+  function render(){
+    var app = document.getElementById('app');
+    app.innerHTML = "";
+    if(state.screen === 'home') app.appendChild(renderHome());
+    else if(state.screen === 'createSettings') app.appendChild(renderCreateSettings());
+    else if(state.screen === 'lobbyHost') app.appendChild(renderLobbyHost());
+    else if(state.screen === 'joinForm') app.appendChild(renderJoinForm());
+    else if(state.screen === 'game') app.appendChild(renderGame());
+  }
+
+  function renderBrand(){
+    return el('<div class="brand"><h1>Dots &amp; <span>Boxes</span></h1><p>two players &middot; one board</p></div>');
+  }
+
+  function renderHome(){
+    var wrap = el('<div></div>');
+    wrap.appendChild(renderBrand());
+    var card = el('<div class="card"></div>');
+    if(state.error) card.appendChild(el('<div class="error-msg">'+escapeHtml(state.error)+'</div>'));
+    var field = el('<div class="field"><label>Your name</label></div>');
+    var input = document.createElement('input');
+    input.type = 'text'; input.placeholder = 'e.g. Sam'; input.maxLength = 16;
+    input.value = state.myName;
+    input.oninput = function(e){ state.myName = e.target.value; };
+    field.appendChild(input);
+    card.appendChild(field);
+    var row = el('<div class="row"></div>');
+    var createBtn = el('<button class="btn btn-primary">Create Game</button>');
+    createBtn.onclick = goCreateSettings;
+    var joinBtn = el('<button class="btn btn-outline">Join Game</button>');
+    joinBtn.onclick = goJoinForm;
+    row.appendChild(createBtn); row.appendChild(joinBtn);
+    card.appendChild(row);
+    wrap.appendChild(card);
+    wrap.appendChild(el('<p class="center-txt">Create a game to get a room code, or join with a code from a friend. Works across two devices &mdash; moves sync automatically.</p>'));
+    return wrap;
+  }
+
+  function renderCreateSettings(){
+    var wrap = el('<div></div>');
+    var backRow = el('<div class="back-row"></div>');
+    var back = el('<div class="back-btn">&larr;</div>');
+    back.onclick = goHome;
+    backRow.appendChild(back);
+    backRow.appendChild(el('<h2>New Game</h2>'));
+    wrap.appendChild(backRow);
+
+    var card = el('<div class="card"></div>');
+
+    // width slider
+    var wField = el('<div class="field"><label>Board width (dots)</label></div>');
+    var wRow = el('<div class="slider-row"></div>');
+    var wRange = document.createElement('input');
+    wRange.type = 'range'; wRange.min = 3; wRange.max = 8; wRange.value = state.settings.cols;
+    var wVal = el('<div class="slider-val">'+state.settings.cols+'</div>');
+    wRange.oninput = function(e){ state.settings.cols = parseInt(e.target.value); wVal.textContent = state.settings.cols; updateBoxPreview(); };
+    wRow.appendChild(wRange); wRow.appendChild(wVal);
+    wField.appendChild(wRow);
+    card.appendChild(wField);
+
+    // height slider
+    var hField = el('<div class="field"><label>Board height (dots)</label></div>');
+    var hRow = el('<div class="slider-row"></div>');
+    var hRange = document.createElement('input');
+    hRange.type = 'range'; hRange.min = 3; hRange.max = 8; hRange.value = state.settings.rows;
+    var hVal = el('<div class="slider-val">'+state.settings.rows+'</div>');
+    hRange.oninput = function(e){ state.settings.rows = parseInt(e.target.value); hVal.textContent = state.settings.rows; updateBoxPreview(); };
+    hRow.appendChild(hRange); hRow.appendChild(hVal);
+    hField.appendChild(hRow);
+    card.appendChild(hField);
+
+    var preview = el('<div class="settings-summary"></div>');
+    var boxesPill = el('<div class="pill">Total boxes<b id="boxesPreview">'+((state.settings.cols-1)*(state.settings.rows-1))+'</b></div>');
+    preview.appendChild(boxesPill);
+    card.appendChild(preview);
+
+    function updateBoxPreview(){
+      var b = document.getElementById('boxesPreview');
+      if(b) b.textContent = (state.settings.cols-1)*(state.settings.rows-1);
+    }
+
+    // timer toggle
+    var tField = el('<div class="field"></div>');
+    var tRow = el('<div class="toggle-row"><label style="margin-bottom:0;">Turn timer</label></div>');
+    var sw = el('<div class="switch'+(state.settings.timerEnabled?' on':'')+'"></div>');
+    sw.onclick = function(){
+      state.settings.timerEnabled = !state.settings.timerEnabled;
+      render();
+    };
+    tRow.appendChild(sw);
+    tField.appendChild(tRow);
+    card.appendChild(tField);
+
+    if(state.settings.timerEnabled){
+      var secField = el('<div class="field"><label>Seconds per turn</label></div>');
+      var secInput = document.createElement('input');
+      secInput.type = 'number'; secInput.min = 5; secInput.max = 120; secInput.value = state.settings.timerSeconds;
+      secInput.oninput = function(e){
+        var v = parseInt(e.target.value)||20;
+        state.settings.timerSeconds = Math.max(5, Math.min(120, v));
+      };
+      secField.appendChild(secInput);
+      card.appendChild(secField);
+    }
+
+    var createBtn = el('<button class="btn btn-accent">'+(state.loading ? 'Creating…' : 'Create Room')+'</button>');
+    if(state.loading) createBtn.setAttribute('disabled','true');
+    createBtn.onclick = createRoom;
+    card.appendChild(createBtn);
+
+    wrap.appendChild(card);
+    return wrap;
+  }
+
+  function renderLobbyHost(){
+    var wrap = el('<div></div>');
+    wrap.appendChild(renderBrand());
+    var card = el('<div class="card"></div>');
+    card.appendChild(el('<p class="center-txt" style="margin-bottom:2px;">Share this code</p>'));
+    var codeEl = el('<div class="code-display">'+state.roomCode+'</div>');
+    codeEl.onclick = function(){
+      try{
+        navigator.clipboard.writeText(state.roomCode);
+        copyHint.textContent = "Copied!";
+        setTimeout(function(){ copyHint.textContent = "Tap the code to copy"; }, 1500);
+      }catch(err){}
+    };
+    card.appendChild(codeEl);
+    var copyHint = el('<p class="center-txt">Tap the code to copy</p>');
+    card.appendChild(copyHint);
+    card.appendChild(el('<div style="height:14px;"></div>'));
+    var waitRow = el('<div style="display:flex; flex-direction:column; align-items:center; gap:10px;"></div>');
+    waitRow.appendChild(el('<div class="spinner"></div>'));
+    waitRow.appendChild(el('<p class="center-txt">Waiting for your friend to join…<br>They should open this page and tap "Join Game" with the code above.</p>'));
+    card.appendChild(waitRow);
+    wrap.appendChild(card);
+    var cancel = el('<p class="leave-link">Cancel and go back</p>');
+    cancel.onclick = goHome;
+    wrap.appendChild(cancel);
+    return wrap;
+  }
+
+  function renderJoinForm(){
+    var wrap = el('<div></div>');
+    var backRow = el('<div class="back-row"></div>');
+    var back = el('<div class="back-btn">&larr;</div>');
+    back.onclick = goHome;
+    backRow.appendChild(back);
+    backRow.appendChild(el('<h2>Join Game</h2>'));
+    wrap.appendChild(backRow);
+
+    var card = el('<div class="card"></div>');
+    if(state.error) card.appendChild(el('<div class="error-msg">'+escapeHtml(state.error)+'</div>'));
+    var field = el('<div class="field"><label>Room code</label></div>');
+    var input = document.createElement('input');
+    input.type = 'text'; input.className = 'code-input'; input.maxLength = 5;
+    input.placeholder = 'ABCDE';
+    input.value = state.joinCodeInput;
+    input.oninput = function(e){ state.joinCodeInput = e.target.value.toUpperCase(); e.target.value = state.joinCodeInput; };
+    field.appendChild(input);
+    card.appendChild(field);
+    var joinBtn = el('<button class="btn btn-primary">'+(state.loading ? 'Joining…' : 'Join Game')+'</button>');
+    if(state.loading) joinBtn.setAttribute('disabled','true');
+    joinBtn.onclick = joinRoom;
+    card.appendChild(joinBtn);
+    wrap.appendChild(card);
+    return wrap;
+  }
+
+  function renderGame(){
+    var wrap = el('<div></div>');
+    var room = state.room;
+    if(!room){
+      wrap.appendChild(el('<p class="center-txt">Loading room…</p>'));
+      return wrap;
+    }
+    var p1 = room.players[1] || {name:'Player 1'};
+    var p2 = room.players[2] || {name:'Player 2'};
+
+    // scoreboard
+    var sb = el('<div class="scoreboard"></div>');
+    var chip1 = el('<div class="player-chip'+(room.turn===1 && room.status==='playing' ? ' active':'')+'" style="color:var(--p1); background:var(--p1-tint);"></div>');
+    chip1.appendChild(el('<div class="chip-dot" style="background:var(--p1);"></div>'));
+    var c1inner = el('<div></div>');
+    c1inner.appendChild(el('<div class="chip-name" style="color:var(--ink);">'+escapeHtml(p1.name)+'</div>'));
+    chip1.appendChild(c1inner);
+    chip1.appendChild(el('<div class="chip-score">'+(room.scores[1]||0)+'</div>'));
+
+    var chip2 = el('<div class="player-chip'+(room.turn===2 && room.status==='playing' ? ' active':'')+'" style="color:var(--p2); background:var(--p2-tint);"></div>');
+    chip2.appendChild(el('<div class="chip-score">'+(room.scores[2]||0)+'</div>'));
+    var c2inner = el('<div></div>');
+    c2inner.appendChild(el('<div class="chip-name" style="color:var(--ink); text-align:right;">'+escapeHtml(p2.name)+'</div>'));
+    chip2.appendChild(c2inner);
+    chip2.appendChild(el('<div class="chip-dot" style="background:var(--p2);"></div>'));
+
+    sb.appendChild(chip1);
+    sb.appendChild(el('<div class="vs">VS</div>'));
+    sb.appendChild(chip2);
+    wrap.appendChild(sb);
+
+    if(room.status === 'playing'){
+      var mine = room.turn === state.myPlayerNum;
+      var banner = el('<div class="turn-banner '+(mine?'mine':'theirs')+'">'+
+        (mine ? "Your turn — draw a line" : (room.turn===1?p1.name:p2.name) + "\u2019s turn") +
+        '</div>');
+      wrap.appendChild(banner);
+
+      if(room.timerEnabled){
+        var remaining = Math.max(0, room.timerSeconds - (Date.now()-room.turnStartedAt)/1000);
+        var pct = Math.max(0, Math.min(100, (remaining/room.timerSeconds)*100));
+        var barWrap = el('<div class="timer-bar-wrap" id="timerBarWrap"></div>');
+        var bar = el('<div class="timer-bar" id="timerBar" style="width:'+pct+'%; background:'+(pct<25?'var(--p2)':'var(--accent)')+';"></div>');
+        barWrap.appendChild(bar);
+        wrap.appendChild(barWrap);
+      }
+    }
+
+    wrap.appendChild(renderBoard(room));
+
+    var leave = el('<p class="leave-link">Leave game</p>');
+    leave.onclick = goHome;
+    wrap.appendChild(leave);
+
+    if(room.status === 'finished'){
+      wrap.appendChild(renderEndOverlay(room, p1, p2));
+    }
+
+    return wrap;
+  }
+
+  function renderTimerOnly(){
+    var room = state.room;
+    if(!room || !room.timerEnabled) return;
+    var bar = document.getElementById('timerBar');
+    if(!bar) return;
+    var remaining = Math.max(0, room.timerSeconds - (Date.now()-room.turnStartedAt)/1000);
+    var pct = Math.max(0, Math.min(100, (remaining/room.timerSeconds)*100));
+    bar.style.width = pct + '%';
+    bar.style.background = pct < 25 ? 'var(--p2)' : 'var(--accent)';
+  }
+
+  function renderBoard(room){
+    var boardWrap = el('<div class="board-wrap"></div>');
+    var spacing = 52;
+    var pad = 20;
+    var cols = room.cols, rows = room.rows;
+    var w = (cols-1)*spacing + pad*2;
+    var h = (rows-1)*spacing + pad*2;
+    var svgns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(svgns, 'svg');
+    svg.setAttribute('viewBox', '0 0 '+w+' '+h);
+    svg.setAttribute('width', Math.min(w, 420));
+    svg.setAttribute('height', Math.min(h, 420) * (h/w));
+
+    var defs = document.createElementNS(svgns, 'defs');
+    defs.innerHTML = '<filter id="wobble" x="-20%" y="-20%" width="140%" height="140%">' +
+      '<feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="1" seed="3" result="n"/>' +
+      '<feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter>';
+    svg.appendChild(defs);
+
+    function px(c){ return pad + c*spacing; }
+    function py(r){ return pad + r*spacing; }
+
+    var myTurn = room.status === 'playing' && room.turn === state.myPlayerNum;
+
+    // boxes (letters) - draw first, underneath lines
+    for(var br=0; br<rows-1; br++){
+      for(var bc=0; bc<cols-1; bc++){
+        var bkey = br+","+bc;
+        var owner = room.boxes[bkey];
+        if(owner){
+          var cx = (px(bc)+px(bc+1))/2, cy = (py(br)+py(br+1))/2;
+          var color = owner === 1 ? 'var(--p1)' : 'var(--p2)';
+          var tint = owner === 1 ? 'var(--p1-tint)' : 'var(--p2-tint)';
+          var rect = document.createElementNS(svgns,'rect');
+          rect.setAttribute('x', px(bc)+3); rect.setAttribute('y', py(br)+3);
+          rect.setAttribute('width', spacing-6); rect.setAttribute('height', spacing-6);
+          rect.setAttribute('rx', 6);
+          rect.setAttribute('fill', tint);
+          svg.appendChild(rect);
+          var name = owner === 1 ? (room.players[1]||{}).name : (room.players[2]||{}).name;
+          var rot = ((br*7+bc*13) % 10) - 5;
+          var text = document.createElementNS(svgns,'text');
+          text.setAttribute('x', cx); text.setAttribute('y', cy);
+          text.setAttribute('text-anchor','middle');
+          text.setAttribute('dominant-baseline','central');
+          text.setAttribute('font-family',"'Caveat', cursive");
+          text.setAttribute('font-size', Math.round(spacing*0.62));
+          text.setAttribute('font-weight','700');
+          text.setAttribute('fill', color);
+          text.setAttribute('class','box-letter');
+          text.setAttribute('transform', 'rotate('+rot+' '+cx+' '+cy+')');
+          text.textContent = initials(name);
+          svg.appendChild(text);
+        }
+      }
+    }
+
+    // horizontal line hit areas + visible lines
+    for(var r=0; r<rows; r++){
+      for(var c=0; c<cols-1; c++){
+        var key = r+","+c;
+        var owner2 = room.hLines[key];
+        var x1 = px(c), x2 = px(c+1), y = py(r);
+        if(owner2){
+          var line = document.createElementNS(svgns,'line');
+          line.setAttribute('x1',x1); line.setAttribute('x2',x2);
+          line.setAttribute('y1',y); line.setAttribute('y2',y);
+          line.setAttribute('stroke', owner2===1 ? 'var(--p1)' : 'var(--p2)');
+          line.setAttribute('stroke-width', 5);
+          line.setAttribute('stroke-linecap','round');
+          line.setAttribute('filter','url(#wobble)');
+          svg.appendChild(line);
+        } else {
+          var faint = document.createElementNS(svgns,'line');
+          faint.setAttribute('x1',x1); faint.setAttribute('x2',x2);
+          faint.setAttribute('y1',y); faint.setAttribute('y2',y);
+          faint.setAttribute('stroke', 'var(--bg-line)');
+          faint.setAttribute('stroke-width', 2);
+          faint.setAttribute('stroke-linecap','round');
+          svg.appendChild(faint);
+          var hit = document.createElementNS(svgns,'rect');
+          hit.setAttribute('x', x1); hit.setAttribute('y', y-12);
+          hit.setAttribute('width', x2-x1); hit.setAttribute('height', 24);
+          hit.setAttribute('fill', 'transparent');
+          hit.style.cursor = myTurn ? 'pointer' : 'default';
+          (function(rr,cc){ hit.onclick = function(){ if(myTurn) makeMove('h', rr, cc); }; })(r,c);
+          svg.appendChild(hit);
+        }
+      }
+    }
+
+    // vertical line hit areas + visible lines
+    for(var r2=0; r2<rows-1; r2++){
+      for(var c2=0; c2<cols; c2++){
+        var key2 = r2+","+c2;
+        var owner3 = room.vLines[key2];
+        var y1 = py(r2), y2 = py(r2+1), x = px(c2);
+        if(owner3){
+          var vline = document.createElementNS(svgns,'line');
+          vline.setAttribute('y1',y1); vline.setAttribute('y2',y2);
+          vline.setAttribute('x1',x); vline.setAttribute('x2',x);
+          vline.setAttribute('stroke', owner3===1 ? 'var(--p1)' : 'var(--p2)');
+          vline.setAttribute('stroke-width', 5);
+          vline.setAttribute('stroke-linecap','round');
+          vline.setAttribute('filter','url(#wobble)');
+          svg.appendChild(vline);
+        } else {
+          var vfaint = document.createElementNS(svgns,'line');
+          vfaint.setAttribute('y1',y1); vfaint.setAttribute('y2',y2);
+          vfaint.setAttribute('x1',x); vfaint.setAttribute('x2',x);
+          vfaint.setAttribute('stroke', 'var(--bg-line)');
+          vfaint.setAttribute('stroke-width', 2);
+          vfaint.setAttribute('stroke-linecap','round');
+          svg.appendChild(vfaint);
+          var vhit = document.createElementNS(svgns,'rect');
+          vhit.setAttribute('x', x-12); vhit.setAttribute('y', y1);
+          vhit.setAttribute('width', 24); vhit.setAttribute('height', y2-y1);
+          vhit.setAttribute('fill', 'transparent');
+          vhit.style.cursor = myTurn ? 'pointer' : 'default';
+          (function(rr,cc){ vhit.onclick = function(){ if(myTurn) makeMove('v', rr, cc); }; })(r2,c2);
+          svg.appendChild(vhit);
+        }
+      }
+    }
+
+    // dots on top
+    for(var dr=0; dr<rows; dr++){
+      for(var dc=0; dc<cols; dc++){
+        var dot = document.createElementNS(svgns,'circle');
+        dot.setAttribute('cx', px(dc)); dot.setAttribute('cy', py(dr));
+        dot.setAttribute('r', 5);
+        dot.setAttribute('fill', 'var(--ink)');
+        dot.setAttribute('filter','url(#wobble)');
+        svg.appendChild(dot);
+      }
+    }
+
+    boardWrap.appendChild(svg);
+    return boardWrap;
+  }
+
+  function renderEndOverlay(room, p1, p2){
+    var overlay = el('<div class="end-overlay"></div>');
+    var card = el('<div class="end-card"></div>');
+    var winner = room.winner;
+    var title, sub;
+    if(winner === 0){
+      title = "It's a tie!";
+      sub = "Evenly matched — good game.";
+    } else {
+      var wname = winner === 1 ? p1.name : p2.name;
+      title = escapeHtml(wname) + " wins!";
+      sub = winner === state.myPlayerNum ? "Nice work \u2014 you took it." : "Better luck next round.";
+    }
+    card.appendChild(el('<h2>'+title+'</h2>'));
+    card.appendChild(el('<p class="sub">'+sub+'</p>'));
+    var scores = el('<div class="final-scores"></div>');
+    scores.appendChild(el('<div class="final-score" style="color:var(--p1);"><div class="num">'+(room.scores[1]||0)+'</div><div class="name">'+escapeHtml(p1.name)+'</div></div>'));
+    scores.appendChild(el('<div class="final-score" style="color:var(--p2);"><div class="num">'+(room.scores[2]||0)+'</div><div class="name">'+escapeHtml(p2.name)+'</div></div>'));
+    card.appendChild(scores);
+    var again = el('<button class="btn btn-accent">Play Again</button>');
+    again.onclick = playAgain;
+    card.appendChild(again);
+    card.appendChild(el('<div style="height:10px;"></div>'));
+    var home = el('<button class="btn btn-outline">New Game</button>');
+    home.onclick = goHome;
+    card.appendChild(home);
+    overlay.appendChild(card);
+    return overlay;
+  }
+
+  function escapeHtml(s){
+    return (s||"").replace(/[&<>"']/g, function(m){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
+    });
+  }
+
+  startTicking();
+  render();
+})();
+</script>
+</body>
+</html>
